@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="preconnect" href="https://jhon-bor.github.io">
+<link rel="dns-prefetch" href="https://jhon-bor.github.io">
 <meta name="theme-color" content="#0a0a12">
 <title>真我探索 · 人格觉醒之旅</title>
 <style>
@@ -438,18 +440,20 @@ body{
    ============================================================ */
 const CHAR_IMAGES = {
   shinji: 'images/shinji.jpg',
-  rei: 'images/rei_real.png',
-  asuka: 'images/asuka.png',
-  misato: 'images/misato.png',
-  conan: 'images/conan.png',
+  rei: 'images/rei_real.jpg',
+  asuka: 'images/asuka.jpg',
+  misato: 'images/misato.jpg',
+  conan: 'images/conan.jpg',
   ran: 'images/ran_real.jpg',
-  shinichi: 'images/shinichi.png'
+  shinichi: 'images/shinichi.jpg'
 };
 
 function setPortrait(imgId, charId, size) {
   const img = document.getElementById(imgId);
   if(!img) return;
-  img.src = (CHAR_IMAGES[charId] || 'images/shinji.jpg') + '?v=' + Date.now();
+  img.fetchPriority = charId === "shinji" ? "high" : "auto";
+  img.src = (CHAR_IMAGES[charId] || 'images/shinji.jpg') + '?v=2';
+  img.loading = 'lazy';
 }
 
 /* ============================================================
@@ -891,6 +895,8 @@ function renderCharSelect() {
   setTimeout(() => {
     state.charOrder.forEach(id => {
       setPortrait('cp-'+id, id, 80);
+    }, 50);
+  }, 50);
     });
   }, 50);
 }
