@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a12">
+<title>真我探索 · 人格觉醒之旅</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  background:#0a0a12;color:#e8e4e0;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+}
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+@keyframes popIn{from{transform:scale(0.85) translateY(10px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 10px rgba(255,255,255,0.1)}50%{box-shadow:0 0 30px rgba(255,255,255,0.25)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+@keyframes floatParticle{0%{transform:translateY(0) rotate(0deg);opacity:0}10%{opacity:0.6}90%{opacity:0.6}100%{transform:translateY(-120px) rotate(360deg);opacity:0}}
+@keyframes confettiFall{0%{transform:translateY(-20px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+@keyframes blink{50%{opacity:0}}
+@keyframes borderGlow{0%,100%{border-color:rgba(255,255,255,0.1)}50%{border-color:rgba(196,163,90,0.3)}}
+@keyframes pulseGlow{0%,100%{opacity:0.3;transform:scale(1)}50%{opacity:0.6;transform:scale(1.05)}}
+@keyframes ringExpand{0%{transform:scale(0.8);opacity:0.8}100%{transform:scale(1.3);opacity:0}}
+@keyframes avatarFloat{0%,100%{transform:translateY(0) rotate(0deg)}25%{transform:translateY(-6px) rotate(-1deg)}75%{transform:translateY(-3px) rotate(1deg)}}
+
+@keyframes eqBars{0%,100%{transform:scaleY(0.3)}50%{transform:scaleY(1)}}
+.eq-bar{
+  display:inline-block;width:3px;height:12px;margin:0 1px;
+  background:#c4a35a;border-radius:2px;opacity:0;
+  animation:eqBars 0.4s ease-in-out infinite alternate;
+}
+.eq-bar.active{opacity:0.8}
+.eq-bar:nth-child(1){animation-delay:0s}
+.eq-bar:nth-child(2){animation-delay:0.1s}
+.eq-bar:nth-child(3){animation-delay:0.2s}
+.eq-bar:nth-child(4){animation-delay:0.05s}
+.eq-bar:nth-child(5){animation-delay:0.15s}
+
+#voice-indicator{
+  position:absolute;bottom:-4px;right:-4px;
+  display:flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.1);
+  opacity:0;transition:opacity 0.3s ease;
+}
+#voice-indicator.active{opacity:1}
+
+#welcome{
+  position:fixed;inset:0;z-index:100;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background:radial-gradient(ellipse at 50% 30%, #1a1a2e 0%, #0a0a12 70%);
+  transition:opacity 0.8s ease,transform 0.8s ease;
+}
+#welcome.hidden{opacity:0;transform:scale(1.1);pointer-events:none}
+#welcome-inner{text-align:center;max-width:420px;animation:fadeIn 0.8s ease-out}
+#welcome-inner h1{
+  font-size:38px;font-weight:700;margin-bottom:4px;
+  background:linear-gradient(135deg,#c4a35a,#f0d68a,#c4a35a);
+  background-size:200% 100%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  animation:float 3s ease-in-out infinite;
+}
+#welcome-inner .sub{font-size:11px;color:rgba(255,255,255,0.25);margin-bottom:20px;letter-spacing:0.1em}
+#welcome-inner .desc{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.8;margin-bottom:28px}
+#welcome-inner .btn{
+  display:inline-block;padding:16px 52px;
+  background:linear-gradient(135deg,#c4a35a,#d4a843);
+  color:#0a0a12;border:none;border-radius:14px;
+  font-size:16px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:all 0.25s ease;
+  letter-spacing:0.04em;position:relative;overflow:hidden;
+}
+#welcome-inner .btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(196,163,90,0.35)}
+#welcome-inner .btn:active{transform:scale(0.97)}
+#welcome-inner .btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);transform:translateX(-100%);transition:transform 0.4s ease}
+#welcome-inner .btn:hover::after{transform:translateX(100%)}
+
+#char-select{
+  position:fixed;inset:0;z-index:20;
+  display:none;flex-direction:column;padding:52px 16px 20px;overflow-y:auto;
+  background:radial-gradient(ellipse at 50% 0%, rgba(196,163,90,0.05) 0%, transparent 60%);
+}
+#char-select.show{display:flex}
+#char-select h2{text-align:center;font-size:22px;font-weight:700;margin-bottom:2px}
+#char-select .sub{text-align:center;font-size:11px;color:rgba(255,255,255,0.25);margin-bottom:18px;letter-spacing:0.06em}
+#char-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+  gap:12px;max-width:640px;margin:0 auto;width:100%;
+}
+.char-card{
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 10px 14px;position:relative;
+  border-radius:18px;background:rgba(255,255,255,0.02);
+  border:1px solid rgba(255,255,255,0.06);
+  cursor:pointer;transition:all 0.35s ease;
+  animation:fadeIn 0.5s ease-out both;
+}
+.char-card:hover{background:rgba(255,255,255,0.06);transform:translateY(-5px);box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.char-card:active{transform:scale(0.95)}
+.char-card .portrait-wrap{
+  width:80px;height:80px;border-radius:50%;overflow:hidden;
+  position:relative;margin-bottom:8px;
+  border:2px solid rgba(255,255,255,0.08);
+  transition:all 0.3s ease;box-shadow:0 4px 16px rgba(0,0,0,0.2);
+}
+.char-card:hover .portrait-wrap{border-color:rgba(255,255,255,0.2);transform:scale(1.05)}
+.char-card .portrait-wrap img{width:100%;height:100%;display:block;object-fit:cover}
+.char-card .cname{font-size:14px;font-weight:600;margin-bottom:2px}
+.char-card .crole{font-size:9px;color:rgba(255,255,255,0.25);margin-bottom:2px}
+.char-card .ctest{font-size:9px;color:rgba(255,255,255,0.3)}
+.char-card .cbadge{
+  font-size:9px;padding:3px 12px;border-radius:12px;
+  margin-top:6px;font-weight:600;
+}
+.char-card.done{opacity:0.7}
+.char-card.done .cbadge{background:rgba(196,163,90,0.15)!important;color:#c4a35a!important}
+.char-card .checkmark{
+  position:absolute;top:8px;right:8px;width:20px;height:20px;
+  border-radius:50%;background:#c4a35a;color:#0a0a12;
+  display:none;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;
+}
+.char-card.done .checkmark{display:flex}
+
+#game-screen{
+  position:fixed;inset:0;z-index:30;
+  display:none;flex-direction:column;
+  background:linear-gradient(180deg,#0a0a12 0%,#12121e 100%);
+}
+#game-screen.show{display:flex}
+#game-bg-layer{
+  position:absolute;inset:0;z-index:0;
+  transition:background 0.8s ease;overflow:hidden;
+}
+#game-bg-layer .particle{
+  position:absolute;border-radius:50%;pointer-events:none;
+  animation:floatParticle 4s ease-in-out infinite;
+}
+#game-scene{
+  position:relative;z-index:1;
+  flex:1;display:flex;flex-direction:column;
+  padding:50px 16px 16px;
+}
+#char-display{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:10px;position:relative;
+}
+#char-avatar-wrap{
+  width:clamp(110px,24vw,170px);height:clamp(110px,24vw,170px);
+  border-radius:50%;overflow:hidden;position:relative;cursor:pointer;
+  border:2px solid rgba(255,255,255,0.08);
+  animation:avatarFloat 4s ease-in-out infinite;
+  transition:all 0.2s ease;box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+#char-avatar-wrap img{width:100%;height:100%;display:block;object-fit:cover}
+#char-avatar-wrap.speaking{animation:shake 0.3s ease}
+#char-avatar-wrap.happy{animation:breathe 0.5s ease}
+#char-avatar-wrap .voice-ring{
+  position:absolute;inset:-6px;border-radius:50%;
+  border:2px solid;opacity:0;transition:all 0.3s ease;
+}
+#char-avatar-wrap.speaking .voice-ring{opacity:0.6;animation:ringExpand 0.6s ease-out infinite}
+#char-name{font-size:clamp(16px,2.8vw,20px);font-weight:700}
+#char-role{font-size:11px;color:rgba(255,255,255,0.3);margin-bottom:4px}
+
+#speech-area{width:100%;max-width:440px;margin:0 auto;min-height:64px;position:relative}
+#speech-bubble{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:18px;padding:16px 20px;
+  animation:popIn 0.35s ease-out;position:relative;
+  cursor:default;
+}
+#speech-bubble::before{
+  content:'';position:absolute;top:-7px;left:32px;
+  width:14px;height:14px;
+  background:rgba(255,255,255,0.04);
+  border-top:1px solid rgba(255,255,255,0.08);
+  border-left:1px solid rgba(255,255,255,0.08);
+  transform:rotate(45deg);
+}
+#speech-text{
+  font-size:clamp(14px,2.2vw,16px);
+  line-height:1.7;color:rgba(255,255,255,0.75);
+  min-height:28px;
+}
+#speech-hint{
+  font-size:10px;color:rgba(255,255,255,0.15);
+  text-align:right;margin-top:5px;
+  animation:blink 1.2s step-end infinite;
+}
+
+#question-popup{
+  position:fixed;inset:0;z-index:50;
+  display:none;align-items:center;justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+}
+#question-popup.open{display:flex}
+#question-card{
+  background:linear-gradient(135deg,#14141f,#1a1a2e);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:22px;padding:clamp(22px,4vw,34px);
+  max-width:460px;width:100%;
+  animation:popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  max-height:85vh;overflow-y:auto;
+  box-shadow:0 24px 80px rgba(0,0,0,0.4);
+}
+#q-header{
+  display:flex;align-items:center;gap:12px;margin-bottom:14px;
+}
+#q-char-mini{
+  width:40px;height:40px;border-radius:50%;overflow:hidden;
+  border:1px solid rgba(255,255,255,0.1);flex-shrink:0;
+  box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+#q-char-mini img{width:100%;height:100%;display:block;object-fit:cover}
+#q-meta{flex:1}
+#q-test-name{font-size:12px;font-weight:600;margin-bottom:2px}
+#q-number{font-size:10px;color:rgba(255,255,255,0.3)}
+#q-text{
+  font-size:clamp(16px,2.5vw,19px);
+  font-weight:600;line-height:1.5;margin-bottom:20px;
+  color:#e8e4e0;padding:0 4px;
+}
+#q-options{display:flex;flex-direction:column;gap:10px}
+.q-opt{
+  width:100%;padding:14px 20px;
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;
+  background:rgba(255,255,255,0.02);
+  color:#e8e4e0;font-size:14px;font-weight:500;
+  cursor:pointer;transition:all 0.25s ease;
+  font-family:inherit;text-align:left;line-height:1.5;
+  position:relative;overflow:hidden;
+}
+.q-opt:hover{background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.18);transform:translateX(6px)}
+.q-opt:active{transform:scale(0.97)}
+.q-opt .opt-label{
+  display:inline-block;font-size:10px;opacity:0.3;font-weight:600;
+  margin-right:8px;background:rgba(255,255,255,0.04);padding:1px 8px;border-radius:6px;
+}
+
+#game-progress{
+  position:fixed;top:max(12px,env(safe-area-inset-top));
+  left:50%;transform:translateX(-50%);z-index:35;
+  display:flex;align-items:center;gap:6px;
+  padding:6px 16px;
+  border-radius:24px;
+  background:rgba(0,0,0,0.5);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.gp-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,0.08);transition:all 0.4s ease}
+.gp-dot.done{background:#c4a35a;box-shadow:0 0 8px rgba(196,163,90,0.3)}
+.gp-dot.current{background:#fff;box-shadow:0 0 10px rgba(255,255,255,0.3);transform:scale(1.2)}
+.gp-label{font-size:9px;color:rgba(255,255,255,0.2);margin-left:4px;letter-spacing:0.04em}
+
+#back-btn{
+  position:fixed;top:max(12px,env(safe-area-inset-top));
+  left:max(12px,env(safe-area-inset-left));z-index:35;
+  width:36px;height:36px;border:none;border-radius:50%;
+  background:rgba(0,0,0,0.4);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  color:rgba(255,255,255,0.4);font-size:18px;cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+  transition:all 0.2s ease;
+}
+#back-btn:hover{background:rgba(0,0,0,0.6);color:#fff}
+
+#result{
+  position:fixed;inset:0;z-index:60;
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+}
+#result.open{display:flex}
+#result-card{
+  background:linear-gradient(135deg,#12121e,#1a1a2e);
+  border:1px solid rgba(196,163,90,0.15);
+  border-radius:26px;padding:clamp(28px,4vw,40px);
+  max-width:540px;width:100%;
+  max-height:90vh;overflow-y:auto;
+  animation:popIn 0.5s ease-out;
+  box-shadow:0 24px 100px rgba(0,0,0,0.5);
+}
+#result-card h2{
+  font-size:clamp(24px,3.5vw,30px);font-weight:700;
+  text-align:center;margin-bottom:2px;
+  background:linear-gradient(135deg,#c4a35a,#f0d68a);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+#res-sub{text-align:center;font-size:11px;color:rgba(255,255,255,0.25);margin-bottom:20px;letter-spacing:0.04em}
+.res-section{
+  padding:16px 18px;border-radius:14px;margin-bottom:12px;
+  background:rgba(255,255,255,0.02);border-left:3px solid;
+}
+.res-section h3{font-size:13px;font-weight:600;margin-bottom:6px}
+.res-section p{font-size:13px;line-height:1.6;color:rgba(255,255,255,0.5)}
+.res-section .score{font-size:22px;font-weight:700;margin-bottom:3px}
+.res-section .score-bar{
+  height:5px;border-radius:4px;background:rgba(255,255,255,0.05);
+  margin-top:8px;overflow:hidden;
+}
+.res-section .score-fill{
+  height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(0.34,1.56,0.64,1);
+}
+#res-character{
+  text-align:center;padding:22px 16px;margin-bottom:12px;
+  border-radius:18px;
+  background:linear-gradient(135deg,rgba(196,163,90,0.06),rgba(196,163,90,0.02));
+  border:1px solid rgba(196,163,90,0.1);
+}
+#res-char-pic{
+  display:inline-block;border-radius:50%;overflow:hidden;
+  width:90px;height:90px;margin:0 auto 10px;position:relative;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);
+}
+#res-char-pic img{width:100%;height:100%;display:block;object-fit:cover}
+#res-char-pic .ring{
+  position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid;opacity:0.3;animation:pulseGlow 2s ease-in-out infinite;
+}
+#res-character .r-name{font-size:20px;font-weight:700;color:#c4a35a;margin-bottom:4px}
+#res-character .r-type{font-size:15px;font-weight:600;margin-bottom:8px}
+#res-character .r-desc{font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6}
+.res-actions{display:flex;gap:10px;margin-top:18px}
+.res-actions button{
+  flex:1;padding:13px;border:none;border-radius:14px;
+  font-size:14px;font-weight:600;cursor:pointer;
+  font-family:inherit;transition:all 0.2s ease;
+}
+.res-actions .btn-p{background:linear-gradient(135deg,#c4a35a,#d4a843);color:#0a0a12}
+.res-actions .btn-p:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(196,163,90,0.3)}
+.res-actions .btn-s{background:rgba(255,255,255,0.06);color:#e8e4e0}
+.res-actions .btn-s:hover{background:rgba(255,255,255,0.1)}
+
+@media (max-width:400px){
+  #char-grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .char-card{padding:12px 6px}
+  .char-card .portrait-wrap{width:64px;height:64px}
+}
+@media print{
+  body{background:#fff;color:#000;overflow:visible}
+  #app,#welcome,#game-progress,#back-btn{display:none!important}
+  #result{position:static;display:block!important;background:none;backdrop-filter:none}
+  #result-card{box-shadow:none;background:none;border:1px solid #ddd}
+  #result-card h2{-webkit-text-fill-color:#333}
+}
+</style>
+</head>
+<body>
+
+<div id="welcome">
+  <div id="welcome-inner">
+    <h1>真我探索</h1>
+    <p class="sub">EVA × 柯南 · 人格觉醒之旅</p>
+    <p class="desc">
+      七位来自两个世界的角色将引导你穿越六大人格维度<br>
+      透过每一次选择，揭开你内心深处的真实面貌
+    </p>
+    <button class="btn" onclick="startGame()">✦ 开始探索</button>
+  </div>
+</div>
+
+<div id="app">
+  <div id="game-progress"></div>
+  <button id="back-btn" onclick="backToSelect()">&#x2190;</button>
+
+  <div id="char-select">
+    <h2>选择你的引路人</h2>
+    <p class="sub">每位角色将引导你探索一个自我维度</p>
+    <div id="char-grid"></div>
+  </div>
+
+  <div id="game-screen">
+    <div id="game-bg-layer"><div id="bg-particles"></div></div>
+    <div id="game-scene">
+      <div id="char-display">
+        <div id="char-avatar-wrap">
+          <div class="voice-ring" id="voice-ring"></div>
+          <img id="char-img" alt="角色头像">
+          <div id="voice-indicator"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></div>
+        </div>
+        <div id="char-name"></div>
+        <div id="char-role"></div>
+      </div>
+      <div id="speech-area">
+        <div id="speech-bubble">
+          <div id="speech-text">点击角色头像可以听到声音</div>
+          <div id="speech-hint"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="question-popup">
+    <div id="question-card">
+      <div id="q-header">
+        <div id="q-char-mini"><img id="q-mini-img" alt="角色头像"></div>
+        <div id="q-meta">
+          <div id="q-test-name"></div>
+          <div id="q-number"></div>
+        </div>
+      </div>
+      <div id="q-text"></div>
+      <div id="q-options"></div>
+    </div>
+  </div>
+
+  <div id="result">
+    <div id="result-card">
+      <h2>✦ 你的人格报告</h2>
+      <p class="sub" id="res-sub"></p>
+      <div id="res-character"></div>
+      <div id="res-content"></div>
+      <div class="res-actions">
+        <button class="btn-s" onclick="saveResult()">保存报告</button>
+        <button class="btn-p" onclick="restartGame()">重新探索</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CHARACTER IMAGES - Real photos for all characters
+   ============================================================ */
+const CHAR_IMAGES = {
+  shinji: 'images/shinji.jpg?v=2',
+  rei: 'images/rei_real.png',
+  asuka: 'images/asuka.png',
+  misato: 'images/misato.png',
+  conan: 'images/conan.png',
+  ran: 'images/ran_real.jpg',
+  shinichi: 'images/shinichi.png'
+};
+
+function setPortrait(imgId, charId, size) {
+  const img = document.getElementById(imgId);
+  if(!img) return;
+  img.src = (CHAR_IMAGES[charId] || 'images/shinji.jpg') + '?v=' + Date.now();
+}
+
+/* ============================================================
+   CHARACTER DATA
+   ============================================================ */
+const CHARS = {
+  shinji:  {name:'碇 シンジ',color:'#8a4fbf',test:'mbti',testLabel:'MBTI 人格',role:'EVA 初号机驾驶员',tag:'内向的探索者',bg:'linear-gradient(135deg,#1a0a2e,#2a1a3e)'},
+  rei:     {name:'綾波 レイ',color:'#7ab8d4',test:'sins',testLabel:'七宗罪人格',role:'EVA 零号机驾驶员',tag:'人性暗面的观察者',bg:'linear-gradient(135deg,#0a1a2e,#1a2a3e)'},
+  asuka:   {name:'惣流・アスカ',color:'#e8543a',test:'love',testLabel:'恋爱天赋',role:'EVA 弐号机驾驶员',tag:'热情的分析师',bg:'linear-gradient(135deg,#2e0a0a,#3e1a1a)'},
+  misato:  {name:'葛城 ミサト',color:'#4a9e6a',test:'family',testLabel:'家庭生活',role:'NERV 作战部长',tag:'温暖的洞察者',bg:'linear-gradient(135deg,#0a1e12,#1a2e1a)'},
+  conan:   {name:'江戸川 コナン',color:'#3a6ec4',test:'eq',testLabel:'情商测试',role:'侦探',tag:'真相的追寻者',bg:'linear-gradient(135deg,#0a122e,#1a1a3e)'},
+  ran:     {name:'毛利 蘭',color:'#e46a8a',test:'finance',testLabel:'理财能力',role:'空手道少女',tag:'坚强的守护者',bg:'linear-gradient(135deg,#2e0a1a,#3e1a2a)'},
+  shinichi:{name:'工藤 新一',color:'#1a2a5e',test:'final',testLabel:'综合解读',role:'高中生侦探',tag:'最终的解读者',bg:'linear-gradient(135deg,#0a0a2e,#1a1a3e)'}
+};
+/* ============================================================
+   NARRATIVE - Branching dialogues
+   ============================================================ */
+const NARRATIVE = {
+  shinji_intro:['我…我是碇シンジ。','EVA初号机的驾驶员。','说实话，我并不习惯和人交谈…','但既然你选择了这里，我会尽力帮你。','你…愿意让我看看你的内心吗？','不用担心，我不会评判你。','我只是…想理解你。'],
+  shinji_answer_a:['你和我有点像呢…','我也是这样，总是先观察再行动。'],
+  shinji_answer_b:['真厉害…我做不到那样。','我也想变得更勇敢一些。'],
+  shinji_done:['谢谢你…让我看到了你的内心。','你比你自己想象的要坚强得多。'],
+  shinji_exit:['去探索其他部分吧…','我会在这里为你加油。'],
+  rei_intro:['我是綾波レイ。','零号机的驾驶员。','我不太擅长表达感情。','但我会观察你，帮助你。','开始吧。'],
+  rei_answer_a:['…原来如此。','这很符合你的性格。'],
+  rei_answer_b:['…有趣。','人和人真的很不一样。'],
+  rei_done:['…结束了。','你比我想象中要复杂得多。','这很好。'],
+  rei_exit:['…继续吧。','我会在这里。'],
+  asuka_intro:['あんた、バカ？','我是惣流・アスカ・ラングレー！','我可是天才驾驶员！','不过既然你来了，我会好好指导你的。','准备好了吗？','可别让我失望哦！'],
+  asuka_answer_a:['哼！有意思！','我就知道你会这么选！'],
+  asuka_answer_b:['诶？真的假的？','你还挺让我意外的嘛！'],
+  asuka_done:['不错嘛！你还挺认真的！','你的测试结果…我会好好记住的。'],
+  asuka_exit:['去吧去吧！','我这边已经搞定啦！'],
+  misato_intro:['你好，我是葛城ミサト。','NERV作战部长。','你的到来让我很感兴趣。','每个人都有自己独特的家庭故事。','你愿意和我聊聊吗？','不用紧张，就像在家一样。'],
+  misato_answer_a:['嗯…我能理解。','你是个很真诚的人。'],
+  misato_answer_b:['原来如此，你比我想象的更有趣。','这样很好。'],
+  misato_done:['谢谢你这么坦诚。','你的家庭观念让我看到了很多。','你是一个温暖的人。'],
+  misato_exit:['去探索其他部分吧。','我会在这里等你。'],
+  conan_intro:['我叫江戸川コナン。','虽然看起来是个小学生…','但真相不会被外表掩盖。','让我用推理的方式来分析你吧。','准备好了吗？'],
+  conan_answer_a:['嗯…这个选择很有意思。','让我推理一下你的想法…'],
+  conan_answer_b:['原来如此，你的逻辑是这样的。','我明白了。'],
+  conan_done:['所有的线索都串联起来了。','你的情商画像已经清晰了。','真相只有一个。'],
+  conan_exit:['去收集其他线索吧。','我会在这里等你的。'],
+  ran_intro:['我是毛利蘭。','空手道部的主将。','虽然我不太擅长分析这些…','但我觉得了解自己是很重要的事。','让我们一起努力吧！'],
+  ran_answer_a:['嗯…我明白了。','你是个很理性的人呢。'],
+  ran_answer_b:['这个选择…很温柔呢。','和我想的一样。'],
+  ran_done:['太好了！所有问题都完成了！','你真的很有勇气面对自己。'],
+  ran_exit:['去探索其他部分吧。','加油哦！'],
+  shinichi_intro:['我是工藤新一。','高中生侦探。','我已经看完了你所有的测试结果。','让我来为你揭示…你真正的模样。','准备好了吗？','真相只有一个。'],
+  shinichi_answer_a:['原来如此，你的选择印证了我的推理。'],
+  shinichi_answer_b:['嗯，这样就能理解你的行为了。'],
+  shinichi_done:['所有的碎片都拼在一起了。','现在，让我为你展示完整的你。'],
+  shinichi_exit:['去探索其他维度吧。','你的真相在等着你。']
+};
+/* ============================================================
+   AUDIO MANAGER - 状态锁，防止双重声音
+   ============================================================ */
+var isSpeaking = false;
+var speakQueue = [];
+/* ============================================================
+   VOICE FILE LOOKUP - 构建文本到语音文件的映射
+   ============================================================ */
+const VOICE_FILES = {};
+(function() {
+  var keys = Object.keys(NARRATIVE);
+  for (var i = 0; i < keys.length; i++) {
+    var key = keys[i];
+    var lines = NARRATIVE[key];
+    var parts = key.split('_');
+    var charId = parts[0];
+    var type = parts.slice(1).join('_');
+    for (var j = 0; j < lines.length; j++) {
+      VOICE_FILES[lines[j]] = charId + '_' + type + '_' + (j + 1);
+    }
+  }
+})();
+var currentAudio = null;
+
+
+/* ============================================================
+   VOICE CONFIG - Unique voice per character
+   ============================================================ */
+const CHAR_VOICES = {
+  shinji:  {rate:0.58, pitch:0.85, desc:'犹豫低沉'},
+  rei:     {rate:0.60, pitch:1.35, desc:'平静冷淡'},
+  asuka:   {rate:0.65, pitch:1.40, desc:'精力充沛'},
+  misato:  {rate:0.60, pitch:1.25, desc:'温暖成熟'},
+  conan:   {rate:0.62, pitch:1.08, desc:'自信少年'},
+  ran:     {rate:0.55, pitch:0.95, desc:'温柔坚定'},
+  shinichi:{rate:0.60, pitch:1.02, desc:'沉稳理性'}
+};
+
+/* ============================================================
+   TEST BANKS
+   ============================================================ */
+const TESTS = {
+  mbti: {name:'MBTI 人格类型',color:'#8a4fbf',desc:'分析你的性格维度偏好',
+    questions:[
+      {text:'在社交场合中，你通常：',options:[{text:'更喜欢独处或与少数亲密朋友在一起',score:{E:0,I:2}},{text:'既享受独处也享受社交',score:{E:1,I:1}},{text:'喜欢认识新朋友，从中获得能量',score:{E:2,I:0}}]},
+      {text:'你更倾向于：',options:[{text:'先想清楚再说',score:{E:0,I:2}},{text:'边想边说',score:{E:2,I:0}}]},
+      {text:'做决定时，你更依赖：',options:[{text:'逻辑和客观分析',score:{T:2,F:0}},{text:'情感和价值观',score:{T:0,F:2}},{text:'两者平衡',score:{T:1,F:1}}]},
+      {text:'面对新事物时，你通常会：',options:[{text:'先了解清楚再行动',score:{J:2,P:0}},{text:'先尝试再调整',score:{J:0,P:2}}]},
+      {text:'你更关注：',options:[{text:'具体的细节和事实',score:{S:2,N:0}},{text:'整体的模式和可能性',score:{S:0,N:2}}]},
+      {text:'周末你更喜欢：',options:[{text:'在家安静地休息或做自己的事',score:{E:0,I:2}},{text:'和朋友出去活动',score:{E:2,I:0}},{text:'看情况而定',score:{E:1,I:1}}]},
+      {text:'对于计划，你通常：',options:[{text:'喜欢提前规划好',score:{J:2,P:0}},{text:'喜欢保持灵活性',score:{J:0,P:2}},{text:'看情况',score:{J:1,P:1}}]},
+      {text:'你更在意：',options:[{text:'事情是否合理',score:{T:2,F:0}},{text:'大家的感受如何',score:{T:0,F:2}},{text:'两者都考虑',score:{T:1,F:1}}]},
+      {text:'学习新知识时，你偏好：',options:[{text:'按部就班地学习',score:{S:2,N:0}},{text:'先把握整体框架',score:{S:0,N:2}}]},
+      {text:'在团队中，你通常是：',options:[{text:'安静的观察者',score:{E:0,I:2}},{text:'积极的参与者',score:{E:2,I:0}}]},
+      {text:'你更看重：',options:[{text:'公平和正义',score:{T:2,F:0}},{text:'和谐与共情',score:{T:0,F:2}},{text:'两者并重',score:{T:1,F:1}}]},
+      {text:'你的工作/学习风格是：',options:[{text:'按计划有步骤地完成',score:{J:2,P:0}},{text:'灵感来了再高效完成',score:{J:0,P:2}},{text:'介于两者之间',score:{J:1,P:1}}]}
+    ],
+    interpret:function(s){
+      const E=s.E||0,I=s.I||0,T=s.T||0,F=s.F||0,S=s.S||0,N=s.N||0,J=s.J||0,P=s.P||0;
+      const type=(E>=I?'E':'I')+(S>=N?'S':'N')+(T>=F?'T':'F')+(J>=P?'J':'P');
+      const descs={'INTJ':'战略型思考者，独立、理性、有远见','INTP':'逻辑分析者，好奇心强、追求知识','ENTJ':'天生的领导者，果断、高效、有魄力','ENTP':'创新的辩论者，思维敏捷、富有创意','INFJ':'理想主义的倡导者，有洞察力、有使命感','INFP':'充满理想的调停者，敏感、有创造力','ENFP':'热情的激励者，富有感染力、充满好奇心','ENFJ':'有魅力的教育家，善于激励他人、有同理心','ISTJ':'可靠的守护者，负责任、有条理','ISFJ':'温暖的守护者，体贴、细心、有奉献精神','ESTJ':'高效的执行者，果断、有条理、务实','ESFJ':'热心的组织者，友善、尽责、乐于助人','ISTP':'灵活的问题解决者，冷静、务实','ISFP':'温和的艺术者，敏感、有审美、内敛','ESTP':'精力充沛的实干家，行动力强、善于交际','ESFP':'充满活力的表演者，乐观、热情、善于社交'};
+      return {type,desc:descs[type]||'独特的人格类型，混合了多种特质'};
+    }
+  },
+  sins: {name:'七宗罪人格',color:'#7ab8d4',desc:'探索你内心深处的暗面倾向',
+    questions:[
+      {text:'看到别人拥有的东西，你通常：',options:[{text:'真心为对方高兴',score:{envy:0}},{text:'有点羡慕但很快就过去了',score:{envy:1}},{text:'会忍不住拿自己和对方比较',score:{envy:2}},{text:'感到很不舒服，为什么不是我',score:{envy:3}}]},
+      {text:'在自助餐厅里，你会：',options:[{text:'适量取餐，够吃就好',score:{gluttony:0}},{text:'看到喜欢的就多拿点',score:{gluttony:1}},{text:'堆满盘子，每一种都尝尝',score:{gluttony:2}},{text:'吃不完也要拿，感觉才划算',score:{gluttony:3}}]},
+      {text:'对于金钱的看法：',options:[{text:'够用就好，知足常乐',score:{greed:0}},{text:'希望有更多积蓄',score:{greed:1}},{text:'想要更多财富来获得安全感',score:{greed:2}},{text:'永远不满足，想要更多更多',score:{greed:3}}]},
+      {text:'当你感到疲惫时：',options:[{text:'坚持把事情做完再休息',score:{sloth:0}},{text:'会休息一下再看',score:{sloth:1}},{text:'经常拖延，最后才赶着做',score:{sloth:2}},{text:'能躺着绝不坐着，能不做就不做',score:{sloth:3}}]},
+      {text:'当有人冒犯你时：',options:[{text:'不太在意，很快就忘了',score:{wrath:0}},{text:'会有点不开心但不会计较',score:{wrath:1}},{text:'会记在心里，找机会回应',score:{wrath:2}},{text:'非常愤怒，一定要让对方知道',score:{wrath:3}}]},
+      {text:'对于成就和认可：',options:[{text:'自己知道就好，不在乎别人看法',score:{pride:0}},{text:'得到认可会开心但不强求',score:{pride:1}},{text:'很在意别人的评价',score:{pride:2}},{text:'渴望成为焦点，被所有人仰望',score:{pride:3}}]}
+    ],
+    interpret:function(s){
+      const total=Object.values(s).reduce((a,b)=>a+b,0);
+      const max=18; let desc='';
+      if(total<=3) desc='你的内心纯净如镜，几乎不受七宗罪的困扰。你是一个真正知足常乐的人。';
+      else if(total<=6) desc='你有一定的暗面倾向，但都在正常范围内。你是一个有自我觉察力的人。';
+      else if(total<=10) desc='你的暗面倾向较为明显，需要时不时地自我反省。但这也是你人性的一部分。';
+      else if(total<=14) desc='你内心有较强的暗面倾向，建议时常审视自己的欲望和冲动。';
+      else desc='你的七宗罪倾向相当强烈，但记住——觉察本身就是改变的开始。';
+      return {score:total,max,desc};
+    }
+  },
+  love: {name:'恋爱天赋',color:'#e8543a',desc:'了解你在感情中的天赋特质',
+    questions:[
+      {text:'在恋爱中，你觉得自己更像：',options:[{text:'理性分析者，会仔细考虑这段关系',score:{love:0}},{text:'感性体验者，跟着感觉走',score:{love:2}},{text:'两者都有，看情况',score:{love:1}}]},
+      {text:'当喜欢的人出现时，你会：',options:[{text:'主动出击，表达好感',score:{love:2}},{text:'默默观察，等待时机',score:{love:0}},{text:'通过朋友间接了解',score:{love:1}}]},
+      {text:'你认为恋爱中最重要的是：',options:[{text:'精神上的共鸣和理解',score:{love:2}},{text:'生活中的陪伴和支持',score:{love:1}},{text:'激情和浪漫的感觉',score:{love:1}}]},
+      {text:'面对感情问题时，你通常：',options:[{text:'冷静沟通，寻找解决方案',score:{love:1}},{text:'情绪化表达，需要对方理解',score:{love:0}},{text:'先冷静一下再沟通',score:{love:2}}]},
+      {text:'你更倾向于建立：',options:[{text:'稳定长久的亲密关系',score:{love:2}},{text:'轻松自由的恋爱关系',score:{love:0}},{text:'看缘分和感觉',score:{love:1}}]},
+      {text:'在付出感情时，你：',options:[{text:'毫无保留地付出',score:{love:2}},{text:'有所保留，保护自己',score:{love:0}},{text:'随着信任加深逐步付出',score:{love:1}}]}
+    ],
+    interpret:function(s){
+      const score=Object.values(s).reduce((a,b)=>a+b,0); const max=12; let desc='';
+      if(score<=4) desc='你在感情中比较谨慎保守，需要时间建立信任。你的恋爱天赋在于理性思考和自我保护。';
+      else if(score<=7) desc='你在感情中平衡了感性和理性。你的恋爱天赋在于真诚和稳定。';
+      else desc='你在感情中充满热情和勇气。你的恋爱天赋在于敢爱敢恨，真诚表达。';
+      return {score,max,desc};
+    }
+  },
+  family: {name:'家庭生活',color:'#4a9e6a',desc:'审视你的家庭观念和相处模式',
+    questions:[
+      {text:'你对家庭的看法是：',options:[{text:'家庭是我最重要的依靠',score:{family:2}},{text:'家庭重要但不是我生活的全部',score:{family:1}},{text:'我渴望独立，家庭是束缚',score:{family:0}}]},
+      {text:'与家人发生矛盾时，你通常会：',options:[{text:'主动沟通，化解矛盾',score:{family:2}},{text:'等对方先开口',score:{family:1}},{text:'冷战，直到问题不了了之',score:{family:0}}]},
+      {text:'你理想中的家庭氛围是：',options:[{text:'温馨和谐，互相理解',score:{family:2}},{text:'轻松自由，互不干涉',score:{family:1}},{text:'热闹活跃，充满活力',score:{family:1}}]},
+      {text:'对于家族聚会，你：',options:[{text:'积极参与，很享受团聚',score:{family:2}},{text:'视情况而定，不排斥但也说不上喜欢',score:{family:1}},{text:'找借口不去，觉得尴尬',score:{family:0}}]},
+      {text:'你觉得自己未来会：',options:[{text:'建立自己的家庭，传承温暖',score:{family:2}},{text:'随缘，不强求也不抗拒',score:{family:1}},{text:'更享受独处和自由',score:{family:0}}]},
+      {text:'你对家人的付出：',options:[{text:'愿意为家人付出一切',score:{family:2}},{text:'在能力范围内尽力',score:{family:1}},{text:'希望保持各自独立',score:{family:0}}]}
+    ],
+    interpret:function(s){
+      const score=Object.values(s).reduce((a,b)=>a+b,0); const max=12; let desc='';
+      if(score<=4) desc='你比较注重个人独立空间，家庭对你来说不是最重要的羁绊。你的家庭观念偏向现代自由。';
+      else if(score<=7) desc='你重视家庭，但也保持自己的独立性。你在家庭和自由之间找到了平衡。';
+      else desc='家庭是你生命中最重要的部分。你是一个重视亲情、愿意为家庭付出的人。';
+      return {score,max,desc};
+    }
+  },
+  finance: {name:'理财能力',color:'#e46a8a',desc:'评估你的财务智商和理财习惯',
+    questions:[
+      {text:'对于收入，你通常：',options:[{text:'制定预算，严格执行',score:{finance:2}},{text:'有大致计划，偶尔超支',score:{finance:1}},{text:'随心所欲，花完再说',score:{finance:0}}]},
+      {text:'面对投资机会，你：',options:[{text:'深入研究后再做决定',score:{finance:2}},{text:'咨询专业人士的意见',score:{finance:1}},{text:'凭感觉或跟风投资',score:{finance:0}}]},
+      {text:'你是否有应急储蓄：',options:[{text:'有6个月以上的生活费储蓄',score:{finance:2}},{text:'有一些储蓄，但不多',score:{finance:1}},{text:'月光族，没有储蓄习惯',score:{finance:0}}]},
+      {text:'对于大额消费，你：',options:[{text:'货比三家，理性决策',score:{finance:2}},{text:'会考虑但也会冲动消费',score:{finance:1}},{text:'想要就买，很少犹豫',score:{finance:0}}]},
+      {text:'你如何看待负债：',options:[{text:'尽量避免，有负债会焦虑',score:{finance:2}},{text:'合理负债可以接受',score:{finance:1}},{text:'不在乎，今朝有酒今朝醉',score:{finance:0}}]},
+      {text:'你的理财知识：',options:[{text:'主动学习，持续关注',score:{finance:2}},{text:'有一些基本了解',score:{finance:1}},{text:'不太关心，觉得复杂',score:{finance:0}}]}
+    ],
+    interpret:function(s){
+      const score=Object.values(s).reduce((a,b)=>a+b,0); const max=12; let desc='';
+      if(score<=4) desc='你的理财意识需要加强，建议从记账和储蓄开始培养理财习惯。';
+      else if(score<=7) desc='你有一定的理财意识，但还有提升空间。建议学习更多投资知识。';
+      else desc='你的理财能力很棒！你有良好的财务规划和风险控制意识。';
+      return {score,max,desc};
+    }
+  },
+  eq: {name:'情商测试',color:'#3a6ec4',desc:'衡量你的情绪智力水平',
+    questions:[
+      {text:'当你感到愤怒时，你通常：',options:[{text:'能及时察觉并调节情绪',score:{eq:2}},{text:'需要一点时间才能平复',score:{eq:1}},{text:'容易被情绪控制，做出冲动行为',score:{eq:0}}]},
+      {text:'别人向你倾诉烦恼时，你：',options:[{text:'认真倾听，给予理解和支持',score:{eq:2}},{text:'会给出建议和解决方案',score:{eq:1}},{text:'不太知道怎么回应',score:{eq:0}}]},
+      {text:'面对批评时，你的反应是：',options:[{text:'客观分析，有则改之',score:{eq:2}},{text:'会有点不舒服但能接受',score:{eq:1}},{text:'感到被冒犯，会反驳',score:{eq:0}}]},
+      {text:'在社交场合中，你：',options:[{text:'能敏锐感知他人的情绪和氛围',score:{eq:2}},{text:'大致能感受到气氛',score:{eq:1}},{text:'不太在意别人的情绪',score:{eq:0}}]},
+      {text:'当朋友取得成功时，你：',options:[{text:'真心为朋友感到高兴',score:{eq:2}},{text:'高兴的同时有点羡慕',score:{eq:1}},{text:'心里不是滋味',score:{eq:0}}]},
+      {text:'你对自己情绪的了解程度：',options:[{text:'很清楚自己为什么会有某种情绪',score:{eq:2}},{text:'大致了解，但有时也困惑',score:{eq:1}},{text:'很少思考自己的情绪',score:{eq:0}}]}
+    ],
+    interpret:function(s){
+      const score=Object.values(s).reduce((a,b)=>a+b,0); const max=12; let desc='';
+      if(score<=4) desc='你的情商有待提升，建议多练习情绪觉察和共情能力。';
+      else if(score<=7) desc='你的情商处于中等水平，有一定的情绪管理能力。';
+      else desc='你的情商很高！你善于理解和管理情绪，是很好的倾听者和支持者。';
+      return {score,max,desc};
+    }
+  }
+};
+
+
+
+
+/* ============================================================
+   AUDIO MANAGER - 停止所有声音源，防止双重声音
+   ============================================================ */
+function stopAllAudio() {
+  isSpeaking = false;
+  speakQueue = [];
+  stopAllAudioNow();
+}
+
+function stopAllAudioNow() {
+  if(window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  if(currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+  }
+  showVoiceIndicator(false);
+  var wrap = document.getElementById('char-avatar-wrap');
+  if(wrap) wrap.classList.remove('speaking');
+  var ring = document.getElementById('voice-ring');
+  if(ring) {
+    ring.style.opacity = '0';
+    ring.style.animation = '';
+  }
+}
+
+/* ============================================================
+   VOICE - Web Speech API (Chinese) - 每个角色独有声音
+   ============================================================ */
+function speak(text, charId, fileKey) {
+  if(!text || text.length === 0) return;
+  if(isSpeaking) {
+    speakQueue.push({text:text, charId:charId, fileKey:fileKey});
+    return;
+  }
+  isSpeaking = true;
+  stopAllAudioNow();
+  
+  // 使用克隆声音文件（每句独立）
+  var key = fileKey || VOICE_FILES[text];
+  if(key) {
+    var audio = new Audio('images/' + key + '.mp3');
+    audio.volume = 0.9;
+    audio.playbackRate = 0.85;
+    currentAudio = audio;
+    var playPromise = audio.play();
+    if(playPromise !== undefined) {
+      playPromise.then(function(){
+        showVoiceIndicator(true);
+        var wrap = document.getElementById('char-avatar-wrap');
+        if(wrap) wrap.classList.add('speaking');
+        var ring = document.getElementById('voice-ring');
+        if(ring) { ring.style.opacity = '0.6'; ring.style.animation = 'ringExpand 0.6s ease-out infinite'; }
+      }).catch(function(){
+        playTTS(text, charId);
+        return;
+      });
+    }
+    audio.onended = function() {
+      currentAudio = null;
+      finishSpeaking();
+      processQueue();
+    };
+    audio.onerror = function() {
+      currentAudio = null;
+      playTTS(text, charId);
+    };
+    return;
+  }
+  playTTS(text, charId);
+}
+
+function finishSpeaking() {
+  isSpeaking = false;
+  showVoiceIndicator(false);
+  var wrap = document.getElementById('char-avatar-wrap');
+  if(wrap) wrap.classList.remove('speaking');
+  var ring = document.getElementById('voice-ring');
+  if(ring) { ring.style.opacity = '0'; ring.style.animation = ''; }
+}
+
+function processQueue() {
+  if(speakQueue.length > 0) {
+    var next = speakQueue.shift();
+    speak(next.text, next.charId, next.fileKey);
+  }
+}
+
+function playTTS(text, charId) {
+  if(!window.speechSynthesis) { finishSpeaking(); processQueue(); return; }
+  const vc = CHAR_VOICES[charId] || {rate:0.55, pitch:1.0};
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'zh-CN';
+  utterance.volume = 0.9;
+  utterance.rate = vc.rate;
+  utterance.pitch = vc.pitch;
+  
+  utterance.onend = function() {
+    finishSpeaking();
+    processQueue();
+  };
+  utterance.onerror = function() {
+    finishSpeaking();
+    processQueue();
+  };
+  
+  window.speechSynthesis.speak(utterance);
+}
+
+function showVoiceIndicator(active) {
+  const ind = document.getElementById('voice-indicator');
+  if(ind) {
+    if(active) ind.classList.add('active');
+    else ind.classList.remove('active');
+  }
+  const bars = document.querySelectorAll('.eq-bar');
+  bars.forEach(function(b){ if(active) b.classList.add('active'); else b.classList.remove('active'); });
+}
+
+function speakClick() {
+  try {
+    if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=state.audioCtx, osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type='sine'; osc.frequency.setValueAtTime(660,ctx.currentTime);
+    gain.gain.setValueAtTime(0.04,ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.08);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.08);
+  } catch(e){}
+}
+
+function speakCorrect() {
+  try {
+    if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=state.audioCtx;
+    [523,659,784].forEach((freq,i)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='sine'; osc.frequency.setValueAtTime(freq,ctx.currentTime+i*0.08);
+      gain.gain.setValueAtTime(0.04,ctx.currentTime+i*0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.08+0.12);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime+i*0.08); osc.stop(ctx.currentTime+i*0.08+0.12);
+    });
+  } catch(e){}
+}
+
+function speakDone() {
+  try {
+    if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=state.audioCtx;
+    [784,659,523,784,1047].forEach((freq,i)=>{
+      const osc=ctx.createOscillator(),gain=ctx.createGain();
+      osc.type='triangle'; osc.frequency.setValueAtTime(freq,ctx.currentTime+i*0.1);
+      gain.gain.setValueAtTime(0.05,ctx.currentTime+i*0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+i*0.1+0.2);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(ctx.currentTime+i*0.1); osc.stop(ctx.currentTime+i*0.1+0.2);
+    });
+  } catch(e){}
+}
+
+/* ============================================================
+   TYPEWRITER
+   ============================================================ */
+function typeText(text, callback) {
+  const el = document.getElementById('speech-text');
+  el.textContent = '';
+  if(!text) { el.textContent = ''; if(callback) callback(); return; }
+  let i = 0;
+  const speed = 22;
+  function type() {
+    if(i < text.length) {
+      el.textContent += text.charAt(i);
+      i++;
+      setTimeout(type, speed);
+    } else if(callback) { callback(); }
+  }
+  type();
+}
+
+/* ============================================================
+   GAME STATE
+   ============================================================ */
+const state = {
+  started: false,
+  charOrder: ['shinji','rei','asuka','misato','conan','ran','shinichi'],
+  testOrder: ['mbti','sins','love','family','finance','eq'],
+  completed: {},
+  scores: {},
+  currentTest: null,
+  currentQ: 0,
+  narrativeIdx: 0,
+  answered: false,
+  audioCtx: null
+};
+
+/* ============================================================
+   GAME FLOW
+   ============================================================ */
+function startGame() {
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('welcome').classList.add('hidden');
+  state.started = true;
+  if(!state.audioCtx) state.audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+  if(window.speechSynthesis) speechSynthesis.getVoices();
+  renderCharSelect();
+  document.getElementById('char-select').classList.add('show');
+  document.getElementById('game-progress').style.display = 'flex';
+  updateProgress();
+}
+
+function renderCharSelect() {
+  const grid = document.getElementById('char-grid');
+  grid.innerHTML = state.charOrder.map((id,i) => {
+    const c = CHARS[id];
+    const done = state.completed[state.testOrder[i]] ? 'done' : '';
+    return `<div class="char-card ${done}" data-char="${id}" onclick="startTest('${state.testOrder[i]}','${id}')" style="animation-delay:${i*0.08}s">
+      <div class="portrait-wrap"><img id="cp-${id}" alt="${c.name}"></div>
+      <div class="cname" style="color:${c.color}">${c.name}</div>
+      <div class="crole">${c.role}</div>
+      <div class="ctest">${id === 'shinichi' ? '✦ 最终解读' : c.testLabel}</div>
+      <div class="cbadge" style="background:${c.color}22;color:${c.color}">${done?'已完成':'未开始'}</div>
+      <div class="checkmark">&#x2713;</div>
+    </div>`;
+  }).join('');
+  setTimeout(() => {
+    state.charOrder.forEach(id => {
+      setPortrait('cp-'+id, id, 80);
+    });
+  }, 50);
+}
+
+function updateProgress() {
+  const container = document.getElementById('game-progress');
+  let done = state.testOrder.filter(t => state.completed[t]).length;
+  container.innerHTML = state.testOrder.map((t,i) => {
+    const cls = state.completed[t] ? 'done' : (i === done) ? 'current' : '';
+    return `<span class="gp-dot ${cls}"></span>`;
+  }).join('') + `<span class="gp-label">${done}/6</span>`;
+}
+
+/* ============================================================
+   TEST FLOW
+   ============================================================ */
+function startTest(testId, charId) {
+  // 如果点击的是工藤新一（最终解读），且测试未全部完成，阻止进入
+  if(charId === 'shinichi' && !state.testOrder.every(function(t){ return state.completed[t]; })) {
+    typeText('请先完成所有六项测试，我会在这里等你。', function(){});
+    speak('请先完成所有六项测试，我会在这里等你。', 'shinichi', null);
+    return;
+  }
+  if(state.completed[testId]) return;
+  state.currentTest = testId; state.currentQ = 0; state.answered = false; state.narrativeIdx = 0;
+  const test = TESTS[testId]; const char = CHARS[charId];
+  document.getElementById('char-select').classList.remove('show');
+  document.getElementById('game-screen').classList.add('show');
+  document.getElementById('back-btn').style.display = 'flex';
+  const bg = document.getElementById('game-bg-layer');
+  bg.style.background = char.bg;
+  createParticles(bg, char.color);
+  setPortrait('char-img', charId, 170);
+  document.getElementById('char-name').textContent = char.name;
+  document.getElementById('char-name').style.color = char.color;
+  document.getElementById('char-role').textContent = char.role;
+  document.getElementById('voice-ring').style.borderColor = char.color;
+  document.getElementById('speech-hint').textContent = '点击气泡或按空格推进对话';
+  const narrative = NARRATIVE[charId + '_intro'];
+  if(narrative) playNarrative(narrative, charId, 'intro', () => {
+    setTimeout(() => {
+      // 尝试播放角色的克隆语音"准备好了吗"
+      var readyKey = charId + '_intro_5';
+      var readyAudio = new Audio('images/' + readyKey + '.mp3');
+      readyAudio.volume = 0.9;
+      readyAudio.playbackRate = 0.85;
+      readyAudio.play().then(function(){ currentAudio = readyAudio; showVoiceIndicator(true); }).catch(function(){
+        speak('准备好了吗？让我们开始探索吧。', charId, null);
+      });
+      typeText('准备好了吗？让我们开始探索吧。', function() {
+        setTimeout(function() { showQuestion(); }, 800);
+      });
+    }, 500);
+  });
+}
+
+function createParticles(container, color) {
+  const p = container.querySelector('#bg-particles');
+  p.innerHTML = '';
+  for(let i=0;i<12;i++) {
+    const el = document.createElement('div');
+    el.className = 'particle';
+    const size = 2+Math.random()*4;
+    el.style.cssText = `width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${60+Math.random()*40}%;background:${color};animation-delay:${Math.random()*4}s;animation-duration:${3+Math.random()*2}s;opacity:0.3`;
+    p.appendChild(el);
+  }
+}
+
+function playNarrative(lines, charId, narrativeType, callback) {
+  if(state.narrativeIdx >= lines.length) { if(callback) callback(); return; }
+  const line = lines[state.narrativeIdx];
+  var key = charId + '_' + narrativeType + '_' + (state.narrativeIdx + 1);
+  // 先停止所有语音，确保当前朗读与文字匹配
+  stopAllAudio();
+  speak(line, charId, key);
+  typeText(line, () => {
+    state.narrativeIdx++;
+    document.getElementById('speech-hint').textContent = state.narrativeIdx < lines.length ? '点击气泡继续' : (callback ? '点击气泡开始测试' : '');
+    const bubble = document.getElementById('speech-bubble');
+    bubble.style.cursor = 'pointer';
+    bubble.onclick = () => {
+      bubble.style.cursor = 'default'; bubble.onclick = null;
+      document.getElementById('speech-hint').textContent = '';
+      // 点击时停止当前语音，确保下一句语音与文字匹配
+      stopAllAudio();
+      playNarrative(lines, charId, narrativeType, callback);
+    };
+    setTimeout(() => {
+      if(!bubble.onclick) return;
+      bubble.onclick = null; bubble.style.cursor = 'default';
+      document.getElementById('speech-hint').textContent = '';
+      // 自动推进时停止当前语音，确保下一句语音与文字匹配
+      stopAllAudio();
+      playNarrative(lines, charId, narrativeType, callback);
+    }, 4000);
+  });
+}
+
+function showQuestion() {
+  const test = TESTS[state.currentTest];
+  if(!test || state.currentQ >= test.questions.length) { finishTest(); return; }
+  state.answered = false;
+  const q = test.questions[state.currentQ];
+  const charId = state.charOrder[state.testOrder.indexOf(state.currentTest)];
+  const char = CHARS[charId];
+  // 停止之前所有语音，确保当前朗读与显示文字匹配
+  stopAllAudio();
+  // 角色用TTS朗读问题文字（使用角色独特的语音设置）
+  speak(q.text, charId, null);
+  document.getElementById('q-test-name').textContent = test.name;
+  document.getElementById('q-test-name').style.color = test.color;
+  document.getElementById('q-number').textContent = '问题 '+(state.currentQ+1)+' / '+test.questions.length;
+  document.getElementById('q-text').textContent = q.text;
+  setPortrait('q-mini-img', charId, 40);
+  document.getElementById('q-options').innerHTML = q.options.map((o,i) =>
+    '<button class="q-opt" onclick="answer('+i+')"><span class="opt-label">'+String.fromCharCode(65+i)+'</span>'+o.text+'</button>'
+  ).join('');
+  document.getElementById('question-popup').classList.add('open');
+  updateProgress();
+}
+
+function answer(idx) {
+  if(state.answered) return;
+  state.answered = true; speakClick();
+  const test = TESTS[state.currentTest];
+  const q = test.questions[state.currentQ];
+  const opt = q.options[idx];
+  const charId = state.charOrder[state.testOrder.indexOf(state.currentTest)];
+  if(!state.scores[state.currentTest]) state.scores[state.currentTest] = {};
+  const score = state.scores[state.currentTest];
+  Object.entries(opt.score).forEach(([k,v]) => { score[k] = (score[k]||0) + v; });
+  document.getElementById('question-popup').classList.remove('open');
+  const wrap = document.getElementById('char-avatar-wrap');
+  wrap.classList.add('happy'); setTimeout(()=>wrap.classList.remove('happy'), 500);
+  let reaction = '';
+  const reactions = ['嗯… 有意思的选择。','原来如此。','我明白了。','继续吧。','好的。','下一个问题。'];
+  const narKey = charId + '_answer_' + String.fromCharCode(97+idx);
+  if(state.currentQ === 0) {
+    var narArr = NARRATIVE[narKey];
+    if(narArr && narArr.length > 0) {
+      reaction = narArr[0];
+    }
+  }
+  if(!reaction) reaction = reactions[Math.floor(Math.random()*reactions.length)];
+  // 立即停止问题语音，防止双重声音
+  stopAllAudio();
+  typeText(reaction, function() {
+    var fk = VOICE_FILES[reaction];
+    speak(reaction, charId, fk);
+  });
+  state.currentQ++;
+  setTimeout(() => {
+    if(state.currentQ < test.questions.length) {
+      showQuestion();
+    } else finishTest();
+  }, 1200);
+}
+
+function finishTest() {
+  state.completed[state.currentTest] = true; speakCorrect();
+  const charId = state.charOrder[state.testOrder.indexOf(state.currentTest)];
+  const doneKey = charId + '_done';
+  const doneArr = NARRATIVE[doneKey] || ['测试完成！你的答案已经被记录下来了。'];
+  typeText(doneArr[0], function() {
+    var fk = VOICE_FILES[doneArr[0]];
+    speak(doneArr[0], charId, fk);
+  });
+  updateProgress(); renderCharSelect();
+  setTimeout(() => checkAllDone(charId), 2000);
+}
+
+function checkAllDone(charId) {
+  const allDone = state.testOrder.every(t => state.completed[t]);
+  if(!allDone) {
+    const exitKey = charId + '_exit';
+    const exitArr = NARRATIVE[exitKey] || ['继续探索其他的自己吧。'];
+    typeText(exitArr[0], function() {
+      var fk = VOICE_FILES[exitArr[0]];
+      speak(exitArr[0], charId, fk);
+    });
+    setTimeout(() => backToSelect(), 2000);
+    return;
+  }
+  setTimeout(() => {
+    // 使用克隆语音"我是工藤新一"开场，再用TTS说完整提示
+    var shinichiIntro = new Audio('images/shinichi_intro_1.mp3');
+    shinichiIntro.volume = 0.9;
+    shinichiIntro.playbackRate = 0.85;
+    shinichiIntro.play().then(function(){ currentAudio = shinichiIntro; showVoiceIndicator(true); }).catch(function(){});
+    typeText('所有的测试都完成了！现在，让工藤新一为你揭示完整的你……', function() {
+      setTimeout(function() { showFinalReveal(); }, 2000);
+    });
+  }, 1000);
+}
+
+function backToSelect() {
+  document.getElementById('game-screen').classList.remove('show');
+  document.getElementById('char-select').classList.add('show');
+  document.getElementById('back-btn').style.display = 'none';
+  document.getElementById('question-popup').classList.remove('open');
+  document.getElementById('speech-hint').textContent = '';
+  // welcome stays hidden from startGame()
+  renderCharSelect(); updateProgress();
+}
+
+function showFinalReveal() {
+  const char = CHARS.shinichi;
+  document.getElementById('game-screen').classList.add('show');
+  const bg = document.getElementById('game-bg-layer');
+  bg.style.background = char.bg;
+  createParticles(bg, char.color);
+  setPortrait('char-img', 'shinichi', 170);
+  document.getElementById('char-name').textContent = char.name;
+  document.getElementById('char-name').style.color = char.color;
+  document.getElementById('char-role').textContent = '最终解读者';
+  document.getElementById('voice-ring').style.borderColor = char.color;
+  document.getElementById('speech-hint').textContent = '点击气泡或按空格推进对话';
+  const narrative = NARRATIVE.shinichi_intro;
+  playNarrative(narrative, 'shinichi', 'intro', () => {
+    setTimeout(() => {
+      // 播放克隆语音"真相只有一个"
+      var finalAudio = new Audio('images/shinichi_intro_6.mp3');
+      finalAudio.volume = 0.9;
+      finalAudio.playbackRate = 0.85;
+      finalAudio.play().then(function(){ currentAudio = finalAudio; showVoiceIndicator(true); }).catch(function(){
+        speak('真相只有一个。让我看看你的完整人格画像。', 'shinichi', null);
+      });
+      typeText('真相只有一个。让我看看你的完整人格画像。', function() {
+        setTimeout(function() { showResult(); }, 2000);
+      });
+    }, 500);
+  });
+}
+
+/* ============================================================
+   RESULT
+   ============================================================ */
+function showResult() {
+  document.getElementById('game-screen').classList.remove('show');
+  document.getElementById('back-btn').style.display = 'none';
+  document.getElementById('result').classList.add('open');
+  speakDone();
+  const allDone = state.testOrder.every(t => state.completed[t]);
+  document.getElementById('res-sub').textContent = allDone ? '六项测试全部完成 · 人格全貌揭晓' : '部分测试已完成';
+  const mbtiScores = state.scores.mbti || {};
+  const mbtiResult = TESTS.mbti.interpret(mbtiScores);
+  const mbtiStr = mbtiResult.type;
+  let matchChar = 'shinji';
+  if(mbtiStr.includes('INTP')||mbtiStr.includes('INTJ')) matchChar='shinji';
+  else if(mbtiStr.includes('INFJ')||mbtiStr.includes('INFP')) matchChar='rei';
+  else if(mbtiStr.includes('ENFP')||mbtiStr.includes('ENFJ')) matchChar='asuka';
+  else if(mbtiStr.includes('ENTP')||mbtiStr.includes('ENTJ')) matchChar='misato';
+  else if(mbtiStr.includes('ISTJ')||mbtiStr.includes('ISFJ')) matchChar='conan';
+  else if(mbtiStr.includes('ESTJ')||mbtiStr.includes('ESFJ')) matchChar='ran';
+  else if(mbtiStr.includes('ISTP')||mbtiStr.includes('ESTP')) matchChar='shinichi';
+  const matchCharData = CHARS[matchChar] || CHARS.shinji;
+  let charHtml = '<div id="res-char-pic"><img id="res-char-portrait" alt="'+matchCharData.name+'"><div class="ring" style="border-color:'+matchCharData.color+'"></div></div><div class="r-name">'+mbtiStr+'</div><div class="r-type" style="color:'+matchCharData.color+'">你的人格原型 · '+matchCharData.name+'</div><div class="r-desc">'+mbtiResult.desc+'</div>';
+  document.getElementById('res-character').innerHTML = charHtml;
+  setTimeout(()=>setPortrait('res-char-portrait', matchChar, 90), 50);
+  let html = '';
+  html += '<div class="res-section" style="border-color:#8a4fbf"><h3 style="color:#8a4fbf">MBTI 人格类型</h3><p><strong>'+mbtiStr+'</strong> — '+mbtiResult.desc+'</p></div>';
+  const testMeta = [
+    {id:'sins',icon:'&#x25A3;',color:'#7ab8d4',label:'七宗罪人格'},
+    {id:'love',icon:'&#x2665;',color:'#e8543a',label:'恋爱天赋'},
+    {id:'family',icon:'&#x2661;',color:'#4a9e6a',label:'家庭生活'},
+    {id:'finance',icon:'$',color:'#e46a8a',label:'理财能力'},
+    {id:'eq',icon:'&#x25C6;',color:'#3a6ec4',label:'情商'}
+  ];
+  testMeta.forEach(m => {
+    const scores = state.scores[m.id] || {};
+    const test = TESTS[m.id];
+    if(!test) return;
+    const result = test.interpret(scores);
+    const score = result.score||0; const max = result.max||18; const pct = result.pct||Math.round(score/max*100);
+    html += '<div class="res-section" style="border-color:'+m.color+'"><h3 style="color:'+m.color+'">'+m.icon+' '+m.label+'</h3><div class="score" style="color:'+m.color+'">'+score+'/'+max+'</div><div class="score-bar"><div class="score-fill" style="width:'+pct+'%;background:'+m.color+'"></div></div><p>'+result.desc+'</p></div>';
+  });
+  html += '<div class="res-section" style="border-color:#c4a35a;background:linear-gradient(135deg,rgba(196,163,90,0.06),rgba(196,163,90,0.02))"><h3 style="color:#c4a35a">&#x2726; 综合解读</h3><p style="font-size:13px;line-height:1.6;"><br>基于以上六项测试的综合分析，你是一个<strong>多维度的个体</strong>。<br>你的人格并不是单一的标签，而是由这些不同的面向共同构成的。<br><br><strong style="color:#c4a35a">"认识你自己"</strong>——这是所有探索的起点，也是终点。<br>这些测试结果不是定义你的标签，而是帮助你更了解自己的镜子。<br><br>记住：你永远在成长，永远在变化。<br>今天的你，已经是探索路上的勇者。</p></div>';
+  document.getElementById('res-content').innerHTML = html;
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#c4a35a','#f0d68a','#8a4fbf','#7ab8d4','#e8543a','#3a6ec4','#fff','#e46a8a'];
+  document.querySelectorAll('.confetti-piece').forEach(el=>el.remove());
+  for(let i=0;i<60;i++) {
+    const p=document.createElement('div');
+    p.className='confetti-piece';
+    p.style.cssText='position:fixed;pointer-events:none;z-index:70;width:'+(4+Math.random()*8)+'px;height:'+(4+Math.random()*8)+'px;background:'+colors[Math.floor(Math.random()*colors.length)]+';border-radius:'+(Math.random()>0.5?'50%':'2px')+';left:'+(Math.random()*100)+'vw;top:-10px;animation:confettiFall '+(2+Math.random()*2)+'s ease-in forwards;animation-delay:'+(Math.random()*0.8)+'s;';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),5000);
+  }
+}
+
+function saveResult(){window.print()}
+function restartGame(){
+  if(!confirm('确定要重新开始吗？所有进度将被清空。')) return;
+  state.scores={};state.completed={};state.currentTest=null;state.currentQ=0;state.narrativeIdx=0;state.answered=false;
+  document.getElementById('result').classList.remove('open');
+  document.getElementById('char-select').classList.add('show');
+  renderCharSelect();updateProgress();
+}
+
+/* ============================================================
+   KEYBOARD / EVENTS
+   ============================================================ */
+document.addEventListener('keydown',(e)=>{
+  if(e.key==='Escape'){document.getElementById('question-popup').classList.remove('open');if(document.getElementById('result').classList.contains('open'))document.getElementById('result').classList.remove('open');return}
+  if(e.key===' '||e.key==='Enter'){const b=document.getElementById('speech-bubble');if(b&&b.onclick){e.preventDefault();b.onclick()}}
+  if(document.getElementById('question-popup').classList.contains('open')){const n=parseInt(e.key);if(n>=1&&n<=3){const btns=document.querySelectorAll('.q-opt');if(btns[n-1])btns[n-1].click()}}
+});
+document.getElementById('char-avatar-wrap').addEventListener('click',()=>{
+  if(!state.currentTest)return;
+  const idx=state.testOrder.indexOf(state.currentTest);
+  if(idx>=0){
+    const charId=state.charOrder[idx];
+    // 先停止所有声音（包括TTS），防止双重声音
+    stopAllAudio();
+    // 播放角色简短问候语音
+    var greetingKey = charId + '_intro_1';
+    var greeting = new Audio('images/' + greetingKey + '.mp3');
+    currentAudio = greeting;
+    greeting.volume = 0.9;
+    greeting.play().catch(function(){});
+    showVoiceIndicator(true);
+    setTimeout(function(){ showVoiceIndicator(false); }, 4000);
+    const w=document.getElementById('char-avatar-wrap');
+    w.classList.add('speaking');setTimeout(()=>w.classList.remove('speaking'),800)
+  }
+});
+document.addEventListener('touchstart',function(){},{passive:true});
+updateProgress();
+console.log('&#x2726; 真我探索 · 人格觉醒之旅 已加载');
+console.log('点击角色头像可以听到他们的声音(克隆版)');
+console.log('空格/回车推进对话，数字键1-3选择选项');
+</script>
+</body>
+</html>
