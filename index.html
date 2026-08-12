@@ -451,10 +451,25 @@ const CHAR_IMAGES = {
 function setPortrait(imgId, charId, size) {
   const img = document.getElementById(imgId);
   if(!img) return;
-  img.fetchPriority = charId === "shinji" ? "high" : "auto";
-  img.src = (CHAR_IMAGES[charId] || 'images/shinji.jpg') + '?v=2';
-  img.loading = 'lazy';
+  const src = CHAR_IMAGES[charId] || 'images/shinji.jpg';
+  img.loading = 'eager';
+  img.fetchPriority = 'high';
+  img.decoding = 'async';
+  img.onerror = function() {
+    console.error('头像加载失败:', src, 'for character:', charId);
+    this.alt = '加载失败';
+  };
+  img.src = src;
 }
+
+function preloadAllPortraits() {
+  Object.keys(CHAR_IMAGES).forEach(function(charId) {
+    var src = CHAR_IMAGES[charId];
+    var preloadImg = new Image();
+    preloadImg.src = src;
+  });
+}
+document.addEventListener('DOMContentLoaded', preloadAllPortraits);
 
 /* ============================================================
    CHARACTER DATA
@@ -876,6 +891,7 @@ function startGame() {
   document.getElementById('char-select').classList.add('show');
   document.getElementById('game-progress').style.display = 'flex';
   updateProgress();
+  preloadAllPortraits();
 }
 
 function renderCharSelect() {
